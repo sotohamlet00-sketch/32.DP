@@ -36,23 +36,35 @@ jobs:
         npx cap add android
         npx cap sync android
 
-    - name: Actualizar Gradle a 8.7 y desactivar Jetifier
+    - name: Arreglar conflictos de Gradle (Kotlin y Jetifier)
       run: |
-        # 1. Actualizar la versión de Gradle del wrapper del proyecto Android
+        # 1. Actualizar Gradle a 8.7
         sed -i 's|gradle-8.2.1-all.zip|gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
-        # 2. Desactivar Jetifier y añadir la librería a la lista de ignorados
+        # 2. Desactivar Jetifier
         echo "android.enableJetifier=false" >> android/gradle.properties
         echo "android.jetifier.ignorelist=bcprov-jdk18on" >> android/gradle.properties
+        # 3. Evitar clases duplicadas de Kotlin (el error actual)
+        cat << 'GRADLE' >> android/build.gradle
+
+subprojects {
+    configurations.all {
+        resolutionStrategy {
+            force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        }
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
+}
+GRADLE
 
     - name: Compilar APK con Gradle (Caché Limpia)
       env:
         GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m"
       run: |
-        # Limpiar caché corrupta y forzar la re-descarga de dependencias
         rm -rf ~/.gradle/caches
         cd android
         chmod +x gradlew
-        ./gradlew clean assembleDebug --no-daemon --refresh-dependencies --stacktrace
+        ./gradlew clean assembleDebug --no-daemon --refresh-dependencies
 
     - name: Guardar APK
       uses: actions/upload-artifact@v4
