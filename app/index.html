@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>32.DP Studio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">32<span>.</span>DP <small>Studio</small></div>
+  <label>Color
+    <select id="colorMode">
+      <option value="low">Bajo · 32</option>
+      <option value="mid" selected>Medio · 64</option>
+      <option value="high">Alto · 128</option>
+      <option value="ultra">Ultra · 1248</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="dither" checked> Dither</label>
+  <span id="fps" class="muted">-- fps</span>
+</header>
+
+<section id="stage">
+  <canvas id="screen"></canvas>
+  <div id="stageInfo" class="muted"></div>
+</section>
+
+<nav id="tabs">
+  <button data-tab="code" class="active">32.DP</button>
+  <button data-tab="test">Testlering</button>
+  <button data-tab="apis">APIs</button>
+  <button data-tab="games">GamesRise</button>
+  <button data-tab="make">MakeBig</button>
+</nav>
+
+<main>
+  <section class="tab active" id="tab-code">
+    <div class="row">
+      <button id="codeReload">Recargar</button>
+      <button id="codeApply">Aplicar (hot-reload)</button>
+      <button id="codeCopy">Copiar</button>
+      <button id="codeDownload">Descargar engine.js</button>
+      <button id="codeDemo">Escena demo</button>
+    </div>
+    <textarea id="codeEditor" spellcheck="false" wrap="off"></textarea>
+    <div class="muted small">Al aplicar cambios se invalida el último Testlering y MakeBig vuelve a bloquearse.</div>
+  </section>
+
+  <section class="tab" id="tab-test">
+    <div class="row">
+      <label>Duración
+        <select id="tDur">
+          <option value="30000" selected>Acelerado · 30 s</option>
+          <option value="600000">Real · 10 min</option>
+        </select>
+      </label>
+      <button id="tRun">▶ Iniciar Testlering</button>
+    </div>
+    <div class="bar"><i id="tBar"></i></div>
+    <div id="tPhase" class="muted">Listo para analizar engine.js.</div>
+    <div id="tReport"></div>
+  </section>
+
+  <section class="tab" id="tab-apis">
+    <div class="row">
+      <button id="apiGrant" class="primary">🔓 Conceder permisos globales</button>
+      <button id="apiRevoke">Revocar todos</button>
+      <label><input type="checkbox" id="apiMock"> Modo simulación (sin gastar tokens)</label>
+    </div>
+    <div class="muted small">Las claves se guardan solo en este navegador (localStorage). Para producción usa el daemon Node con variables de entorno.</div>
+    <div id="apiList"></div>
+  </section>
+
+  <section class="tab" id="tab-games">
+    <div class="card">
+      <b>GamesRise</b> <span class="badge no">simulado</span>
+      <input id="gRepo" placeholder="usuario/repositorio" value="usuario/mi-juego">
+      <input id="gFiles" type="file" multiple>
+      <div id="gList" class="muted small">Sin archivos.</div>
+      <div class="row">
+        <button id="gPush">⬆ Subir a GitHub</button>
+        <button id="gBuild" disabled>📦 Compilar APK</button>
+      </div>
+      <div class="bar"><i id="gBar"></i></div>
+      <div id="gLog" class="term small"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-make">
+    <div id="makeLocked" class="card">
+      🔒 <b>MakeBig bloqueado.</b> El motor debe superar el Testlering.
+      <div class="row"><button id="makeGo">Ir a Testlering</button></div>
+    </div>
+    <div id="makeForm" class="card" hidden>
+      <b>MakeBig</b> <span class="badge ok">desbloqueado</span>
+      <input id="mName" placeholder="Nombre del juego" value="Mi primer juego">
+      <label>Plantilla
+        <select id="mTpl">
+          <option value="platformer">Plataformas 2D</option>
+          <option value="topdown">Top-down (monedas)</option>
+          <option value="cube3d">Cubo 3D</option>
+        </select>
+      </label>
+      <label>Gravedad <input id="mGrav" type="number" value="900"></label>
+      <label>Velocidad <input id="mSpeed" type="number" value="140"></label>
+      <label>Color
+        <select id="mColor">
+          <option value="low">Bajo · 32</option><option value="mid" selected>Medio · 64</option>
+          <option value="high">Alto · 128</option><option value="ultra">Ultra · 1248</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="mPreview" class="primary">▶ Previsualizar</button>
+        <button id="mSave">Guardar JSON</button>
+        <button id="mRayz">🤖 Desarrollar con Rayz OS</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section id="rayz">
+  <div class="rayz-head">
+    <b>RAYZ OS</b> <span id="rzState" class="muted">●</span>
+    <span class="grow"></span>
+    <button id="rzPause" title="Pausa / reanudar">⏸</button>
+    <button id="rzBackup" title="Backup ahora">💾</button>
+    <button id="rzFail" title="Simular que Claude se queda sin tokens">☠ Claude</button>
+    <button id="rzClear" title="Limpiar consola">🧹</button>
+  </div>
+  <div id="rzProv"></div>
+  <div id="rzLog" class="term"></div>
+  <div class="row">
+    <input id="rzGoal" class="grow" placeholder="Meta para las IAs, ej.: Hacer colisiones">
+    <button id="rzSend" class="primary">Enviar</button>
+  </div>
+</section>
+
+<!-- Rayz OS core (mismo código que usa el daemon Node) -->
+<script src="../rayz-os/core/storage.js"></script>
+<script src="../rayz-os/core/logger.js"></script>
+<script src="../rayz-os/core/registry.js"></script>
+<script src="../rayz-os/core/tokens.js"></script>
+<script src="../rayz-os/core/planner.js"></script>
+<script src="../rayz-os/core/queue.js"></script>
+<script src="../rayz-os/core/providers.js"></script>
+<script src="../rayz-os/core/memory.js"></script>
+<script src="../rayz-os/core/analyzer.js"></script>
+<script src="../rayz-os/core/backup.js"></script>
+<script src="../rayz-os/core/validator.js"></script>
+<script src="../rayz-os/core/orchestrator.js"></script>
+<!-- Motor + UI -->
+<script src="js/engine.js"></script>
+<script src="js/main.js"></script>
+<script src="js/ui/rayz-console.js"></script>
+<script src="js/ui/tab-code.js"></script>
+<script src="js/ui/tab-testlering.js"></script>
+<script src="js/ui/tab-apis.js"></script>
+<script src="js/ui/tab-gamesrise.js"></script>
+<script src="js/ui/tab-makebig.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

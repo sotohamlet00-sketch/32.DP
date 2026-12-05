@@ -1,0 +1,44 @@
+:root {
+  --bg: #0d0f1a; --panel: #161a2b; --line: #2a3050; --txt: #e6e9f5; --mut: #8b93b8;
+  --acc: #4cc9f0; --ok: #80ed99; --warn: #ffd166; --err: #ff6b6b;
+  --mono: "Courier New", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--txt); font: 14px/1.4 var(--mono); }
+header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 10px; background: var(--panel); border-bottom: 2px solid var(--line); }
+.logo { font-weight: bold; font-size: 18px; letter-spacing: 1px; }
+.logo span { color: var(--acc); } .logo small { color: var(--mut); font-size: 11px; }
+.muted { color: var(--mut); } .small { font-size: 12px; } .grow { flex: 1; }
+#stage { display: flex; flex-direction: column; align-items: center; padding: 8px; background: #000; }
+#screen { width: 100%; max-width: 960px; aspect-ratio: 16/9; image-rendering: pixelated; image-rendering: crisp-edges; border: 2px solid var(--line); touch-action: none; background: #000; }
+#stageInfo { font-size: 11px; padding-top: 4px; }
+#tabs { display: flex; overflow-x: auto; background: var(--panel); border-bottom: 2px solid var(--line); }
+#tabs button { flex: 1; min-width: 92px; border: 0; border-radius: 0; background: transparent; padding: 10px 6px; }
+#tabs button.active { background: var(--bg); color: var(--acc); box-shadow: inset 0 -3px var(--acc); }
+main { padding: 10px; }
+.tab { display: none; } .tab.active { display: block; }
+button, select, input, textarea { font: inherit; color: var(--txt); background: #20253d; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+button { cursor: pointer; } button:active { transform: translateY(1px); }
+button.primary { background: var(--acc); color: #04121a; border-color: var(--acc); font-weight: bold; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+input[type=checkbox] { width: auto; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.card input, .card select { width: 100%; }
+#codeEditor { width: 100%; height: 280px; background: #0a0c16; color: #c9d1ff; white-space: pre; overflow: auto; tab-size: 2; font-size: 12px; }
+.bar { height: 12px; background: #0a0c16; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+.bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .15s; }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid; }
+.badge.ok { color: var(--ok); border-color: var(--ok); } .badge.no { color: var(--warn); border-color: var(--warn); }
+.sev-critical { color: var(--err); } .sev-major { color: var(--warn); } .sev-minor { color: var(--mut); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; } td, th { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: left; }
+#rayz { margin: 10px; border: 1px solid var(--line); border-radius: 6px; background: #080a12; padding: 8px; }
+.rayz-head { display: flex; align-items: center; gap: 6px; }
+.rayz-head button { padding: 3px 8px; }
+#rzProv { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.chip { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--mut); }
+.chip.ready { color: var(--ok); border-color: var(--ok); } .chip.bad { color: var(--err); border-color: var(--err); } .chip.wait { color: var(--warn); border-color: var(--warn); }
+.term { height: 190px; overflow-y: auto; background: #04050a; border: 1px solid var(--line); border-radius: 4px; padding: 6px; font-size: 12px; }
+.ln .ts { color: #4b5379; } .ln.ok { color: var(--ok); } .ln.warn { color: var(--warn); } .ln.error { color: var(--err); } .ln.info { color: #c9d1ff; }
+#toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--acc); color: #04121a; padding: 8px 14px; border-radius: 6px; display: none; z-index: 9; }
+@media (min-width: 900px) { body { max-width: 1000px; margin: 0 auto; } }

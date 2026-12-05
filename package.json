@@ -1,0 +1,10 @@
+{
+  "name": "32dp",
+  "version": "0.1.0",
+  "description": "32.DP Studio (motor pixel-art 2D/3D) + Rayz OS (orquestador multi-IA)",
+  "scripts": {
+    "daemon": "node rayz-os/daemon.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "UNLICENSED"
+}
