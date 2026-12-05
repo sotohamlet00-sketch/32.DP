@@ -15,7 +15,7 @@ jobs:
       uses: actions/setup-java@v5
       with:
         java-version: '17'
-        distribution: 'temurin'
+        distribution: 'zulu'
 
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -37,10 +37,12 @@ jobs:
         npx cap sync android
 
     - name: Compilar APK con Gradle
+      env:
+        GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m"
       run: |
         cd android
         chmod +x gradlew
-        ./gradlew assembleDebug
+        ./gradlew assembleDebug --no-daemon
 
     - name: Guardar APK
       uses: actions/upload-artifact@v4
