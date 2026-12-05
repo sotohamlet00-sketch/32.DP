@@ -36,18 +36,23 @@ jobs:
         npx cap add android
         npx cap sync android
 
-    - name: Limpiar caché de Gradle y desactivar Jetifier
+    - name: Actualizar Gradle a 8.7 y desactivar Jetifier
       run: |
-        rm -rf ~/.gradle/caches
+        # 1. Actualizar la versión de Gradle del wrapper del proyecto Android
+        sed -i 's|gradle-8.2.1-all.zip|gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
+        # 2. Desactivar Jetifier y añadir la librería a la lista de ignorados
         echo "android.enableJetifier=false" >> android/gradle.properties
+        echo "android.jetifier.ignorelist=bcprov-jdk18on" >> android/gradle.properties
 
-    - name: Compilar APK con Gradle
+    - name: Compilar APK con Gradle (Caché Limpia)
       env:
         GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m"
       run: |
+        # Limpiar caché corrupta y forzar la re-descarga de dependencias
+        rm -rf ~/.gradle/caches
         cd android
         chmod +x gradlew
-        ./gradlew assembleDebug --no-daemon
+        ./gradlew clean assembleDebug --no-daemon --refresh-dependencies --stacktrace
 
     - name: Guardar APK
       uses: actions/upload-artifact@v4
